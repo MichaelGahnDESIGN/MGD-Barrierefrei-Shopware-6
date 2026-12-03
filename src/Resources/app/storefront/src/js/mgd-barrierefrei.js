@@ -177,9 +177,9 @@ html.mgd-a11y-cursor,html.mgd-a11y-cursor *{cursor:${CURSOR}!important;}
   const UI_CSS = `
 :host{all:initial;}
 *,*::before,*::after{box-sizing:border-box;}
-.w{--acc:#b91c1c;--on-acc:#fff;--bg:#ffffff;--bg2:#f3f5f8;--line:#d5dbe3;--txt:#141a22;--mut:#4a5563;--sh:0 24px 60px rgba(10,20,35,.28);
+.w{--acc:#b91c1c;--on-acc:#fff;--bg:#ffffff;--bg2:#f4f4f4;--line:#d9d9d9;--txt:#161616;--mut:#555555;--sh:0 24px 60px rgba(0,0,0,.28);
   font:400 15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--txt);-webkit-font-smoothing:antialiased;}
-.w[data-theme="dark"]{--bg:#141a22;--bg2:#1e2631;--line:#334050;--txt:#eef2f6;--mut:#aab4c0;--sh:0 24px 60px rgba(0,0,0,.6);}
+.w[data-theme="dark"]{--bg:#161616;--bg2:#232323;--line:#3d3d3d;--txt:#f2f2f2;--mut:#b3b3b3;--sh:0 24px 60px rgba(0,0,0,.6);}
 svg{width:100%;height:100%;display:block;}
 button{font:inherit;color:inherit;margin:0;}
 /* Trigger Button rund, Text nur bei Hover */
