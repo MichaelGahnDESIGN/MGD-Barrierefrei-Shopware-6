@@ -7,6 +7,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   release:
     runs-on: ubuntu-latest
@@ -15,6 +19,83 @@ jobs:
       - name: Paket bauen
         run: sh scripts/build-release.sh
       - name: GitHub-Release veröffentlichen
+        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-        run: package=$(find release -maxdepth 1 -type f -name '*.zip' -print -quit); gh release create "$GITHUB_REF_NAME" "$package" "$package.sha256" --title "MGD Barrierefrei $GITHUB_REF_NAME" --generate-notes
+        run: |
+          zip="MgdBarrierefrei-${GITHUB_REF_NAME#v}.zip"
+          package="release/$zip"
+          checksum="$package.sha256"
+          if [[ ! -s "$package" || ! -s "$checksum" ]]; then
+            echo "ZIP oder Prüfsumme für $GITHUB_REF_NAME fehlt." >&2
+            exit 1
+          fi
+
+          work=$(mktemp -d)
+          trap 'rm -rf -- "$work"' EXIT
+          release_status() {
+            curl --silent --show-error --retry 2 --max-time 30 \
+              --header "Authorization: Bearer $GH_TOKEN" \
+              --header 'Accept: application/vnd.github+json' \
+              --output "$work/release.json" --write-out '%{http_code}' \
+              "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/releases/tags/$GITHUB_REF_NAME"
+          }
+
+          verify_release() {
+            if ! jq -e --arg tag "$GITHUB_REF_NAME" '.draft == false and .tag_name == $tag' "$work/release.json" >/dev/null; then
+              echo "Der vorhandene Release ist nicht veröffentlicht oder passt nicht zum Tag." >&2
+              return 1
+            fi
+            gh release download "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
+              --pattern "$zip" --pattern "$zip.sha256" --dir "$work"
+            python3 - "$package" "$work/$zip" <<'PY'
+          import hashlib
+          import sys
+          import zipfile
+          from pathlib import Path
+
+          local, published = map(Path, sys.argv[1:])
+          checksum = published.with_name(published.name + ".sha256").read_text().split()
+          with published.open("rb") as stream:
+              digest = hashlib.file_digest(stream, "sha256").hexdigest()
+          if checksum != [digest, published.name]:
+              sys.exit("Die Prüfsumme des veröffentlichten ZIPs stimmt nicht.")
+
+          def files(archive):
+              with zipfile.ZipFile(archive) as bundle:
+                  data = {}
+                  for info in bundle.infolist():
+                      if info.filename in data:
+                          sys.exit("Doppelter Pfad im Release-ZIP: " + info.filename)
+                      with bundle.open(info) as entry:
+                          data[info.filename] = (info.external_attr, hashlib.file_digest(entry, "sha256").hexdigest())
+                  return data
+
+          # ZIP-Zeitstempel sind kein Unterschied am ausgelieferten Paketinhalt.
+          if files(local) != files(published):
+              sys.exit("Das veröffentlichte ZIP enthält andere Dateien, Rechte oder Inhalte.")
+          PY
+            echo "Vollständiger Release für $GITHUB_REF_NAME ist bereits veröffentlicht."
+          }
+
+          status=$(release_status) || exit 1
+          case "$status" in
+            200) verify_release; exit 0 ;;
+            404) ;;
+            *) echo "GitHub-Release konnte nicht geprüft werden (HTTP $status)." >&2; exit 1 ;;
+          esac
+
+          if gh release create "$GITHUB_REF_NAME" "$package" "$checksum" \
+            --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "MGD Barrierefrei $GITHUB_REF_NAME" --generate-notes; then
+            exit 0
+          fi
+
+          # Falls zwischen Prüfung und Veröffentlichung ein anderer Lauf schneller war.
+          status=$(release_status) || exit 1
+          if [[ "$status" == 200 ]]; then
+            verify_release
+          else
+            echo "Veröffentlichung fehlgeschlagen; kein vorhandener Release bestätigt." >&2
+            exit 1
+          fi
