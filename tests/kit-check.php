@@ -22,7 +22,7 @@ $check(str_contains($routes, '<import resource="../../Kit/Platform/Shopware/Reso
 $check(!str_contains($services, 'GitHubReleaseChecker') && !str_contains($services, 'CatalogController') && !str_contains($services, 'PluginCatalog'), 'alter Update-Check + alte Liste nicht mehr angemeldet');
 $check(!str_contains($routes, 'Administration/Controller'), 'alte Admin-Routen raus');
 $check(str_contains($kitServices, '<argument>mgd-barrierefrei-shopware</argument>') && str_contains($kitServices, '<argument>MgdBarrierefrei</argument>') && str_contains($kitServices, '<argument>plugin-barrierefrei-shopware</argument>'), 'Produkt, technischer Name, Katalog-Kennung');
-$check((bool) preg_match('~<argument>false</argument>\s*</service>~', $kitServices), 'Lizenz aus');
+$check((bool) preg_match('~<argument>false</argument>\s*(<!--[^>]*-->\s*<call method="setOwnPro"><argument>false</argument></call>\s*)?</service>~', $kitServices), 'Lizenz aus');  // Kit 1.23: setOwnPro-Zeile erlaubt
 $check(str_contains($plugin, "ShopwareKit::forUninstall(\$uninstallContext, \$this->container->get(SystemConfigService::class), 'mgd-barrierefrei-shopware')?->uninstall(\$uninstallContext)"), 'Abmelden beim Deinstallieren');
 $check($adminJs === $read('src/Kit/Platform/Shopware/administration/mgd-kit.js'), 'Admin-JS = Kit-Seite');
 $check(!str_contains($adminJs, "Module.register('mgd-barrierefrei-catalog'"), 'alte Seite Weitere Plugins nicht mehr angemeldet');

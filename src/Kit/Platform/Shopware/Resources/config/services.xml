@@ -21,6 +21,8 @@
             <argument>MGD Barrierefrei</argument>
             <argument>plugin-barrierefrei-shopware</argument>
             <argument>false</argument>
+            <!-- eigener Reiter "Lizenzen" (Theme) -->
+            <call method="setOwnPro"><argument>false</argument></call>
         </service>
         <!-- tägliche Aktiv-Meldung, Shopware hat keinen WP-Cron -->
         <service id="MgdBarrierefrei\Kit\Platform\Shopware\PingTask">
