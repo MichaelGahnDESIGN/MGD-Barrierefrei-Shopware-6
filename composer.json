@@ -1,9 +1,9 @@
 {
   "name": "michaelgahn-design/mgd-barrierefrei-shopware-6",
-  "description": "Barrierefreie Bedienhilfen und eine konfigurierbare Erklärung zur Barrierefreiheit für Shopware 6. Meldet sich höchstens einmal am Tag bei theme.michael-gahn.de (Plugin, Version, Shopsystem, Domain, zufällige ID). Abschaltbar in den Einstellungen.",
+  "description": "Barrierefreie Bedienhilfen und eine konfigurierbare Erklärung zur Barrierefreiheit für Shopware 6. Automatische Updates sind ab Werk aus. Nur wenn du sie einschaltest, meldet sich das Plugin höchstens einmal am Tag bei theme.michael-gahn.de (Plugin, Version, Shopsystem, Domain, zufällige ID).",
   "type": "shopware-platform-plugin",
   "license": "GPL-2.0-or-later",
-  "version": "2.5.11",
+  "version": "2.5.12",
   "authors": [{"name": "Michael Gahn DESIGN", "homepage": "https://michael-gahn.de"}],
   "require": {
     "php": "^8.2",
@@ -15,7 +15,7 @@
     "shopware-plugin-class": "MgdBarrierefrei\\MgdBarrierefrei",
     "label": {"de-DE": "MGD Barrierefrei", "en-GB": "MGD Accessibility"},
     "description": {
-      "de-DE": "Anpassbare Bedienhilfe und Erklärung zur Barrierefreiheit für Shopware 6. Meldet sich höchstens einmal am Tag bei theme.michael-gahn.de (Plugin, Version, Shopsystem, Domain, zufällige ID). Abschaltbar in den Einstellungen.",
+      "de-DE": "Anpassbare Bedienhilfe und Erklärung zur Barrierefreiheit für Shopware 6. Automatische Updates sind ab Werk aus. Nur wenn du sie einschaltest, meldet sich das Plugin höchstens einmal am Tag bei theme.michael-gahn.de (Plugin, Version, Shopsystem, Domain, zufällige ID).",
       "en-GB": "Customizable accessibility tools and accessibility statement for Shopware 6. Reports to theme.michael-gahn.de at most once a day (plugin, version, shop system, domain, random ID). Can be switched off in the settings."
     },
     "manufacturerLink": {"de-DE": "https://michael-gahn.de", "en-GB": "https://michael-gahn.de"},

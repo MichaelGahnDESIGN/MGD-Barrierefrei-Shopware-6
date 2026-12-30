@@ -12,7 +12,7 @@ Kostenlose, lokal arbeitende Bedienhilfe mit einer konfigurierbaren Erklärung z
 - öffentliche Route `/barrierefreiheit` mit Text aus den Plugin-Einstellungen
 - Kontakt, verantwortliche Stelle, eigener Status und bekannte Barrieren frei pflegbar
 - sichtbarer Hinweis auf [Michael-Gahn.de](https://michael-gahn.de) im Bedienpanel, stets in einem neuen Tab mit `noopener noreferrer`
-- Admin-Seite **MGD Barrierefrei** (ab 1.6.0) mit Info, Updates (Knopf „Jetzt aktualisieren“), weiteren Plugins und dem Schalter „Installation melden“
+- Admin-Seite **MGD Barrierefrei** (ab 1.6.0) mit Info, Updates (Knopf „Jetzt aktualisieren“), weiteren Plugins und dem Schalter „Automatische Updates“
 
 ## Installation und Updates
 
@@ -76,13 +76,13 @@ Die Bedienhilfen speichern ausschließlich Einstellungen wie Kontrast oder Schri
 - [Weitere Plugins](docs/wiki/Weitere-Plugins.md)
 - [Datenschutz und Sicherheit](docs/wiki/Datenschutz-und-Sicherheit.md)
 
-## Anmeldung der Installation (ab 1.5.0)
+## Automatische Updates
 
-Meldet sich höchstens einmal am Tag bei theme.michael-gahn.de (Plugin, Version, Shopsystem, Domain, zufällige ID). Abschaltbar in den Einstellungen.
+Automatische Updates sind ab Werk aus. Nur wenn du sie einschaltest, meldet sich das Plugin höchstens einmal am Tag bei theme.michael-gahn.de (Plugin, Version, Shopsystem, Domain, zufällige ID).
 
-1. Die Meldung ist ab Werk eingeschaltet.
+1. Einschalten: auf der Plugin-Seite den Haken **Automatische Updates** setzen und speichern.
 2. Gemeldet wird beim Installieren, Aktivieren und Updaten und danach höchstens einmal am Tag über eine geplante Aufgabe. Nie für Besucher im Storefront.
-3. Abschalten: Auf der Seite **Einstellungen → Erweiterungen → MGD Barrierefrei** (ab 1.6.0) oder in **Erweiterungen → Meine Erweiterungen → MGD Barrierefrei → Konfigurieren** den Schalter **Installation bei Michael Gahn DESIGN melden** ausschalten und speichern. Dann wird der Eintrag auf der Plattform gelöscht.
+3. Abschalten: Auf der Seite **Einstellungen → Erweiterungen → MGD Barrierefrei** den Schalter **Automatische Updates** ausschalten und speichern. Dann wird der Eintrag auf der Plattform gelöscht.
 4. Deinstallierst du das Plugin (ab 1.6.0), wird der Eintrag auf der Plattform ebenfalls gelöscht.
 5. Das Plugin funktioniert immer voll, auch ohne Meldung oder wenn die Plattform nicht erreichbar ist.
 - Technik (ab 1.6.0): gemeinsamer Plugin-Baukasten aus dem Pro-Repo (`php bin/build-plugin-kit.php … --platform=shopware6 --namespace='MgdBarrierefrei\Kit' --product=mgd-barrierefrei-shopware --technical-name=MgdBarrierefrei --name='MGD Barrierefrei' --catalog-slug=plugin-barrierefrei-shopware`), hier unter `src/Kit`. Diesen Ordner nicht von Hand ändern, er wird neu erzeugt.

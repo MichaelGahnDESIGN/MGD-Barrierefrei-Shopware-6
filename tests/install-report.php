@@ -13,19 +13,26 @@ $check = static function (bool $ok, string $name) use (&$fail): void {
     echo ($ok ? 'OK   ' : 'FAIL ') . $name . "\n";
     $fail += $ok ? 0 : 1;
 };
-require $root . '/src/InstallReport/InstallReporter.php';
-$r = \MgdBarrierefrei\InstallReport\InstallReporter::class;
-$check($r::isOn(null) && $r::isOn(true) && $r::isOn('1'), 'Schalter: leer oder an = melden');
-$check(!$r::isOn(false) && !$r::isOn('false') && !$r::isOn(0), 'Schalter: aus (auch "false" aus der Konsole) = nicht melden');
+// alter Schalter war ab Werk an und hätte automatische Updates von selbst eingeschaltet > muss weg bleiben
+// Klassen bleiben als leere Hülle: der alte Container im Cache lädt sie noch beim plugin:update (sonst Abbruch, gesehen auf der Demo)
+require_once $root . '/src/InstallReport/InstallReporter.php';
+if (!interface_exists(\Symfony\Component\EventDispatcher\EventSubscriberInterface::class)) { eval('namespace Symfony\\Component\\EventDispatcher; interface EventSubscriberInterface { public static function getSubscribedEvents(): array; }'); }
+require_once $root . '/src/InstallReport/InstallSwitchSubscriber.php';
+$alt = new MgdBarrierefrei\InstallReport\InstallReporter(new stdClass(), new stdClass());
+$sub = new MgdBarrierefrei\InstallReport\InstallSwitchSubscriber($alt);
+$sub->onChange(new stdClass());
+$check($sub::getSubscribedEvents() === [], 'alte Klassen sind da, tun aber nichts');
+$check(!preg_match('/setEnabled|InstallClient|ping\(/', (string) file_get_contents($root . '/src/InstallReport/InstallReporter.php')), 'alte Klasse meldet nichts mehr');
+$check(!str_contains((string) file_get_contents($root . '/src/Resources/config/services.xml'), 'InstallReport\\'), 'alte Dienste nicht mehr angemeldet');
+$check(!str_contains((string) file_get_contents($root . '/src/Resources/config/config.xml'), 'installReport'), 'kein zweiter Schalter in der Plugin-Konfig');
+$plugin = (string) file_get_contents($root . '/src/MgdBarrierefrei.php');
+$check(!str_contains($plugin, 'setEnabled') && substr_count($plugin, '->reportNow()') === 1, 'Lifecycle schaltet nichts ein, meldet nur mit eingeschalteten Updates');
 $composer = json_decode((string) file_get_contents($root . '/composer.json'), true);
-$check($r::version() === $composer['version'], 'Version kommt aus composer.json');
-$kurz = 'Meldet sich höchstens einmal am Tag bei theme.michael-gahn.de (Plugin, Version, Shopsystem, Domain, zufällige ID). Abschaltbar in den Einstellungen.';
+$kurz = 'Automatische Updates sind ab Werk aus. Nur wenn du sie einschaltest, meldet sich das Plugin höchstens einmal am Tag bei theme.michael-gahn.de (Plugin, Version, Shopsystem, Domain, zufällige ID).';
 $check(str_contains($composer['description'], $kurz) && str_contains($composer['extra']['description']['de-DE'], $kurz), 'Kurztext in composer.json');
-$config = (string) file_get_contents($root . '/src/Resources/config/config.xml');
-$check(str_contains($config, '<name>installReport</name><defaultValue>true</defaultValue>'), 'Schalter in der Plugin-Konfig, ab Werk an');
 $services = (string) file_get_contents($root . '/src/Resources/config/services.xml');
 $kitServices = (string) file_get_contents($root . '/src/Kit/Platform/Shopware/Resources/config/services.xml');
-$check(!str_contains($services, 'InstallReportTask') && str_contains($kitServices, 'PingTask') && str_contains($kitServices, 'shopware.scheduled.task') && str_contains($services, 'kernel.event_subscriber'), 'tägliche Meldung per Kit-PingTask, eigener Task raus, Schalter-Subscriber da');
-$check($r::PRODUCT === 'mgd-barrierefrei-shopware' && !str_contains((string) file_get_contents($root . '/src/Kit/Install/Settings.php'), 'ENTWURF'), 'Produktname wie Update-Datei, Hinweistext freigegeben');
+$check(!str_contains($services, 'InstallReportTask') && str_contains($kitServices, 'PingTask') && str_contains($kitServices, 'shopware.scheduled.task'), 'tägliche Meldung per Kit-PingTask, eigener Task raus');
+$check(!str_contains((string) file_get_contents($root . '/src/Kit/Install/Settings.php'), 'ENTWURF'), 'Produktname wie Update-Datei, Hinweistext freigegeben');
 exit($fail === 0 ? 0 : 1);
 }

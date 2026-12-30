@@ -4,26 +4,21 @@ declare(strict_types=1);
 
 namespace MgdBarrierefrei\InstallReport;
 
-use Shopware\Core\System\SystemConfig\Event\SystemConfigChangedEvent;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 
-// Schalter in der Plugin-Konfig sofort umsetzen (aus = Eintrag auf der Plattform löschen)
+/** Leere Hülle für den alten Container im Cache, Grund siehe InstallReporter. */
 final class InstallSwitchSubscriber implements EventSubscriberInterface
 {
-    public function __construct(private readonly InstallReporter $reporter)
+    public function __construct(mixed ...$alt)
     {
     }
 
     public static function getSubscribedEvents(): array
     {
-        return [SystemConfigChangedEvent::class => 'onChange'];
+        return [];
     }
 
-    public function onChange(SystemConfigChangedEvent $event): void
+    public function onChange(object $event): void
     {
-        if ($event->getKey() !== InstallReporter::SWITCH_KEY || $event->getSalesChannelId() !== null) {
-            return;
-        }
-        $this->reporter->run(true);
     }
 }
